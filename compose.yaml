@@ -51,6 +51,19 @@ services:
     mem_limit: 768m
     pids_limit: 96
     init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --input-type=module
+        - -e
+        - >-
+          const r = await fetch('http://127.0.0.1:4120/health');
+          if (!r.ok || (await r.json()).service !== 'flow-docugen') process.exit(1);
+      interval: 5s
+      timeout: 3s
+      start_period: 15s
+      retries: 12
     environment:
       MASTER_KEY: ${MASTER_KEY:?Provide base64 encoded 32 bytes}
       MONGO_URL: mongodb://flow:${MONGO_APP_PASSWORD}@mongo:27017/flow
