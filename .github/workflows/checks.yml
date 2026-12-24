@@ -1,0 +1,53 @@
+name: Flow checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run check
+      - run: npm run test:ui
+      - run: npm run test:pages
+      - run: npm run test:pages:no-qr
+      - run: npm run test:logos
+      - run: npm sbom --sbom-format=cyclonedx > sbom.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flow-test-evidence
+          path: |
+            sbom.json
+            artifacts/*.png
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable Compose stack
+        run: |
+          echo "MASTER_KEY=$(openssl rand -base64 32)" > .env
+          echo "MONGO_ROOT_PASSWORD=$(openssl rand -hex 24)" >> .env
+          echo "MONGO_APP_PASSWORD=$(openssl rand -hex 24)" >> .env
+          docker compose up --build --wait --wait-timeout 180
+          curl -fsS --retry 8 --retry-connrefused http://localhost:4120/health
+          docker compose exec -T api node --input-type=module -e "import {render} from './renderer/run.js'; const b=await render({kind:'Certificate',issuer:'Example',title:'Award',recipient:'Test',date:'Today',id:'example',url:'http://localhost:4120/verify/example',color:'#19386a',body:'Sample'},process.env.RENDER_SOCKET); console.log(b.length)"
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: flow-docugen-api:latest
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: flow-docugen-renderer:latest
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - if: always()
+        run: docker compose down -v

@@ -1,0 +1,62 @@
+{
+  "name": "flow-docugen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.1"
+  },
+  "scripts": {
+    "dev": "npm run build && node --watch server/main.js",
+    "build": "vite build",
+    "start": "node server/main.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "check": "npm run build && npm test",
+    "smoke": "node tests/browser.js",
+    "test:ui": "node tests/browser.js && node tests/workflows.js && node tests/accessibility.js",
+    "test:logos": "node tests/logo-parity.js",
+    "test:pages": "node tests/page-parity.js",
+    "test:pages:no-qr": "node tests/page-parity.js --no-qr",
+    "test:lifecycle": "node tests/lifecycle.js",
+    "test:deep": "npm run check && npm run test:ui && npm run test:pages && npm run test:pages:no-qr && npm run test:logos && npm run test:mongo && npm run test:lifecycle",
+    "test:mongo": "node tests/mongo.js",
+    "backup": "node scripts/backup.js",
+    "sbom": "npm sbom --sbom-format=cyclonedx"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@signpdf/placeholder-pdf-lib": "^4.1.0",
+    "@signpdf/signer-p12": "^4.1.0",
+    "@signpdf/signpdf": "^4.1.0",
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.95.0",
+    "mongodb": "^8.0.0",
+    "node-forge": "^1.4.5",
+    "otpauth": "^9.6.0",
+    "papaparse": "^5.7.2",
+    "pdf-lib": "^1.17.1",
+    "pdfkit": "^0.21.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-image-crop": "^11.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@playwright/test": "^1.66.1",
+    "jsqr": "^1.4.0",
+    "mongodb-memory-server-core": "^12.1.0",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.5"
+  }
+}

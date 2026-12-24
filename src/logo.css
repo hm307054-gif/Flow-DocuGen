@@ -1,0 +1,151 @@
+.logoField .cropLogo {
+  gap: 6px;
+  padding: 8px 10px;
+  margin-right: auto;
+  background: #e2f2ec;
+  border-radius: 7px;
+}
+.logoField .cropLogo ~ button:last-child {
+  margin-left: 3px;
+}
+.logoField:has(.cropLogo) {
+  container-type: inline-size;
+  gap: 9px;
+}
+@container (max-width: 350px) {
+  .logoField .cropLogo {
+    flex: 1 0 65%;
+    justify-content: center;
+  }
+  .logoField .cropLogo ~ button {
+    flex: 1;
+    justify-content: center;
+    padding: 4px;
+  }
+}
+dialog.logoDialog {
+  width: min(650px, 94vw);
+}
+.logoDialog .modalHead {
+  margin-bottom: 12px;
+}
+.logoEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.logoEditor .link {
+  gap: 6px;
+  padding: 5px;
+}
+.cropStage {
+  padding: 22px;
+  min-height: 150px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-conic-gradient(#ecf0f0 0 25%, #f7fafa 0 50%) 0 0 / 20px
+    20px;
+  border: 1px solid var(--line);
+}
+.cropStage .ReactCrop {
+  --rc-drag-handle-size: 15px;
+  --rc-drag-handle-bg-colour: var(--primary);
+  --rc-border-color: white;
+  --rc-focus-color: #00b993;
+  --rc-drag-bar-size: 10px;
+  width: min(100%, calc(min(32dvh, 285px) * var(--crop-aspect)));
+}
+.cropStage img {
+  width: 100%;
+}
+.cropStage .ReactCrop__crop-selection {
+  outline: 2px solid var(--primary);
+}
+.cropStage .ReactCrop__drag-handle::after {
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #14252e40;
+}
+.cropDetails summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.cropDetails summary span {
+  float: right;
+  color: var(--muted);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.cropInputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+}
+.cropInputs input {
+  padding: 7px 8px;
+}
+.sizeRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.sizeRow label {
+  flex: none;
+}
+.sizeRow input[type="range"] {
+  padding: 0;
+  height: 30px;
+  cursor: pointer;
+  box-shadow: none;
+  accent-color: var(--primary);
+}
+.sizeRow input:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.sizeRow output {
+  min-width: 60px;
+  padding: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+  background: #e7f4ee;
+}
+.headerSample {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  aspect-ratio: 6.5;
+}
+.headerSample:has(.paper:not(.cert)) {
+  aspect-ratio: 5.4;
+}
+.headerSample .paperInner > * {
+  display: none;
+}
+.logoActions {
+  justify-content: flex-end;
+  gap: 17px;
+}
+@media (max-width: 480px) {
+  .logoDialog .modalHead h2 {
+    font-size: 18px;
+  }
+  .cropInputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cropStage {
+    padding: 16px;
+  }
+  .sizeRow {
+    gap: 10px;
+  }
+}

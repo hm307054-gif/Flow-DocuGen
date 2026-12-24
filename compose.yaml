@@ -1,0 +1,72 @@
+name: flow-docugen
+services:
+  renderer:
+    build:
+      context: .
+      target: worker
+    network_mode: none
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 64
+    init: true
+    volumes:
+      - ipc:/run/flow
+    healthcheck:
+      test: ["CMD", "node", "-e", "if(!require('fs').existsSync('/run/flow/render.sock'))process.exit(1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: flowroot
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set a random database root password}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Set a separate alphanumeric app password}
+    volumes:
+      - mongo:/data/db
+      - ./scripts/mongo-init.js:/docker-entrypoint-initdb.d/flow.js:ro
+    networks: [db]
+    healthcheck:
+      test: ["CMD","mongosh","--quiet","--eval","db.adminCommand({ping:1})"]
+      interval: 10s
+      timeout: 8s
+      retries: 15
+  api:
+    build:
+      context: .
+      target: api
+    depends_on:
+      renderer:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 96
+    init: true
+    environment:
+      MASTER_KEY: ${MASTER_KEY:?Provide base64 encoded 32 bytes}
+      MONGO_URL: mongodb://flow:${MONGO_APP_PASSWORD}@mongo:27017/flow
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4120}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    ports: ["127.0.0.1:4120:4120"]
+    volumes:
+      - ipc:/run/flow:ro
+      - documents:/app/data
+    networks: [db, default]
+networks:
+  db:
+    internal: true
+volumes:
+  ipc:
+  mongo:
+  documents:
