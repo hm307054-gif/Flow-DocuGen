@@ -7,7 +7,11 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:26-bookworm-slim AS worker
 WORKDIR /app
-RUN mkdir -p /run/flow /app/data && chown node:node /run/flow /app/data
+# Both services run Node directly. Only the build stage needs npm and its dependencies.
+RUN rm -f /usr/local/bin/npm /usr/local/bin/npx \
+    && rm -rf /usr/local/lib/node_modules/npm \
+    && mkdir -p /run/flow /app/data \
+    && chown node:node /run/flow /app/data
 COPY --from=build /app/node_modules ./node_modules
 COPY package.json ./
 COPY renderer ./renderer
