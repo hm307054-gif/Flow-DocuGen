@@ -37,13 +37,13 @@ jobs:
           docker compose up --build --wait --wait-timeout 180
           curl -fsS --retry 8 --retry-connrefused http://localhost:4120/health
           docker compose exec -T api node --input-type=module -e "import {render} from './renderer/run.js'; const b=await render({kind:'Certificate',issuer:'Example',title:'Award',recipient:'Test',date:'Today',id:'example',url:'http://localhost:4120/verify/example',color:'#19386a',body:'Sample'},process.env.RENDER_SOCKET); console.log(b.length)"
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: flow-docugen-api:latest
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: flow-docugen-renderer:latest
           severity: HIGH,CRITICAL
